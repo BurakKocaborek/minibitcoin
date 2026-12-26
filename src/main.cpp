@@ -1,5 +1,6 @@
 #include "block.hpp"
 #include "crypto.hpp"
+#include "pow.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -35,6 +36,12 @@ void testGenesisBlock() {
 
     std::cout << "Genesis block hash: "
               << crypto::toHex(hash) << '\n';
+
+              std::cout << "Proof of Work: "
+          << (proof::checkProofOfWork(genesis)
+              ? "VALID"
+              : "INVALID")
+          << '\n';
 }
 
 void testCrypto() {
@@ -54,6 +61,35 @@ void testCrypto() {
               << crypto::toHex(doubleHash) << '\n';
 }
 
+void testMining() {
+    BlockHeader block;
+
+    block.version = 1;
+    block.timestamp = 1231006505;
+    block.bits = 0x2000ffff;
+    block.nonce = 0;
+
+    std::cout << "Mining block...\n";
+
+    if (proof::mineBlock(block, 1000000)) {
+        auto hash = block.hash();
+
+        std::reverse(hash.begin(), hash.end());
+
+        std::cout << "Nonce: " << block.nonce << '\n';
+        std::cout << "Hash: "
+                  << crypto::toHex(hash) << '\n';
+
+        std::cout << "Proof of Work: "
+                  << (proof::checkProofOfWork(block)
+                      ? "VALID"
+                      : "INVALID")
+                  << '\n';
+    } else {
+        std::cout << "Mining failed.\n";
+    }
+}
+
 } // namespace
 
 int main() {
@@ -62,6 +98,9 @@ int main() {
 
     std::cout << "\n=== Genesis Block ===\n";
     testGenesisBlock();
+
+    std::cout << "\n=== Mining ===\n";
+    testMining();
 
     return 0;
 }
