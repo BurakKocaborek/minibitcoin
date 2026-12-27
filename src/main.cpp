@@ -2,6 +2,7 @@
 #include "crypto.hpp"
 #include "pow.hpp"
 #include "blockchain.hpp"
+#include "transaction.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -139,6 +140,33 @@ void testBlockchain() {
               << '\n';
 }
 
+void testTransaction() {
+    Transaction tx;
+
+    TxIn input;
+    input.previousOutput.txid.fill(0x11);
+    input.previousOutput.index = 0;
+
+    tx.inputs.push_back(input);
+
+    tx.outputs.push_back({90000, {0x51}});
+    tx.outputs.push_back({9000, {0x51}});
+
+    auto txid = tx.id();
+
+    std::reverse(txid.begin(), txid.end());
+
+    std::cout << "Inputs: " << tx.inputs.size() << '\n';
+    std::cout << "Outputs: " << tx.outputs.size() << '\n';
+
+    std::cout << "Serialized size: "
+              << tx.serialize().size()
+              << " bytes\n";
+
+    std::cout << "Transaction ID: "
+              << crypto::toHex(txid) << '\n';
+}
+
 } // namespace
 
 int main() {
@@ -153,6 +181,9 @@ int main() {
 
     std::cout << "\n=== Blockchain ===\n";
     testBlockchain();
+
+    std::cout << "\n=== Transaction ===\n";
+    testTransaction();
 
     return 0;
 }
