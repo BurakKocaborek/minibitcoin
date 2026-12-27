@@ -1,9 +1,11 @@
 #pragma once
 
 #include "crypto.hpp"
+#include "transaction.hpp"
 
 #include <array>
 #include <cstdint>
+#include <vector>
 
 struct BlockHeader {
     std::int32_t version = 1;
@@ -16,4 +18,13 @@ struct BlockHeader {
     std::array<std::uint8_t, 80> serialize() const;
 
     crypto::Hash256 hash() const;
+};
+
+struct Block {
+    BlockHeader header;
+    std::vector<Transaction> transactions;
+
+    bool updateMerkleRoot();
+
+    bool hasValidMerkleRoot() const;
 };

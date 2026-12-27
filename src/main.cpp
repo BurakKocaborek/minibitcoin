@@ -167,6 +167,48 @@ void testTransaction() {
               << crypto::toHex(txid) << '\n';
 }
 
+void testMerkleTree() {
+    Block block;
+
+    for (std::uint32_t i = 0; i < 3; ++i) {
+        Transaction tx;
+
+        TxIn input;
+        input.previousOutput.txid.fill(0x11);
+        input.previousOutput.index = i;
+
+        tx.inputs.push_back(input);
+        tx.outputs.push_back({1000 + i, {0x51}});
+
+        block.transactions.push_back(tx);
+    }
+
+    if (!block.updateMerkleRoot()) {
+        std::cout << "Merkle root calculation failed.\n";
+        return;
+    }
+
+    std::cout << "Transactions: "
+              << block.transactions.size() << '\n';
+
+    std::cout << "Merkle root: "
+              << crypto::toHex(block.header.merkleRoot)
+              << '\n';
+
+    std::cout << "Merkle root verification: "
+              << (block.hasValidMerkleRoot()
+                  ? "VALID" : "INVALID")
+              << '\n';
+
+    // Modify one transaction.
+    block.transactions[0].outputs[0].value++;
+
+    std::cout << "After transaction modification: "
+              << (block.hasValidMerkleRoot()
+                  ? "VALID" : "INVALID")
+              << '\n';
+}
+
 } // namespace
 
 int main() {
@@ -184,6 +226,9 @@ int main() {
 
     std::cout << "\n=== Transaction ===\n";
     testTransaction();
+
+    std::cout << "\n=== Merkle Tree ===\n";
+    testMerkleTree();
 
     return 0;
 }

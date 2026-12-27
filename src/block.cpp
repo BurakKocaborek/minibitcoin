@@ -1,8 +1,10 @@
 #include "block.hpp"
+#include "merkle.hpp"
+
+#include <cstddef>
 
 std::array<std::uint8_t, 80>
 BlockHeader::serialize() const {
-
     std::array<std::uint8_t, 80> bytes{};
     std::size_t offset = 0;
 
@@ -32,6 +34,25 @@ BlockHeader::serialize() const {
 }
 
 crypto::Hash256 BlockHeader::hash() const {
-    auto bytes = serialize();
+    const auto bytes = serialize();
+
     return crypto::doubleSha256(bytes);
+}
+
+bool Block::updateMerkleRoot() {
+    const auto root = merkle::computeRoot(transactions);
+
+    if (!root) {
+        return false;
+    }
+
+    header.merkleRoot = *root;
+
+    return true;
+}
+
+bool Block::hasValidMerkleRoot() const {
+    const auto root = merkle::computeRoot(transactions);
+
+    return root && *root == header.merkleRoot;
 }
