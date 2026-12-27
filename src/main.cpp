@@ -1,6 +1,7 @@
 #include "block.hpp"
 #include "crypto.hpp"
 #include "pow.hpp"
+#include "blockchain.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -90,6 +91,54 @@ void testMining() {
     }
 }
 
+void testBlockchain() {
+    constexpr std::uint32_t bits = 0x2000ffff;
+
+    Blockchain chain(bits);
+
+    for (std::uint32_t i = 0; i < 3; ++i) {
+        BlockHeader block;
+
+        block.previousHash = chain.lastHash();
+        block.timestamp = 1231006505 + i;
+        block.bits = bits;
+
+        if (!proof::mineBlock(block, 1000000)) {
+            std::cout << "Mining failed.\n";
+            return;
+        }
+
+        if (!chain.addBlock(block)) {
+            std::cout << "Block rejected.\n";
+            return;
+        }
+
+        auto hash = block.hash();
+
+        std::reverse(hash.begin(), hash.end());
+
+        std::cout << "Block " << i << '\n';
+        std::cout << "  Nonce: " << block.nonce << '\n';
+        std::cout << "  Hash: "
+                  << crypto::toHex(hash) << '\n';
+    }
+
+    std::cout << "Blockchain: "
+              << (chain.isValid() ? "VALID" : "INVALID")
+              << '\n';
+
+    // Copy the blockchain and modify its first block.
+    auto tampered = chain.headers();
+
+    tampered[0].nonce++;
+
+    std::cout << "Tampered blockchain: "
+              << (Blockchain::validate(tampered, bits)
+                  ? "VALID"
+                  : "INVALID")
+              << '\n';
+}
+
 } // namespace
 
 int main() {
@@ -101,6 +150,9 @@ int main() {
 
     std::cout << "\n=== Mining ===\n";
     testMining();
+
+    std::cout << "\n=== Blockchain ===\n";
+    testBlockchain();
 
     return 0;
 }
